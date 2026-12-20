@@ -2,6 +2,9 @@
 
 ## Install
 
+`thermoml-io` supports Python 3.11 through 3.15. The same pure Python wheel
+works on Linux, macOS, and Windows.
+
 Install from Conda-Forge:
 
 ```bash

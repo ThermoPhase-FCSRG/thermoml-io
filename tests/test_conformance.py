@@ -30,13 +30,13 @@ def test_packaged_iupac_corpus_is_not_experimental_data() -> None:
 
 
 def test_conformance_registry_rejects_unsafe_or_mixed_sources(tmp_path: Path, monkeypatch) -> None:
+    packaged = conformance._registry_path()
     path = tmp_path / "sources.json"
     monkeypatch.setattr(conformance, "_registry_path", lambda: path)
     path.write_text('{"schema_version":2}', encoding="utf-8")
     with pytest.raises(ThermoMLSourceError, match="schema"):
         list_conformance_sources()
 
-    packaged = Path("src/thermoml_io/data/conformance_sources.json")
     value = json.loads(packaged.read_text(encoding="utf-8"))
     source = value["sources"]["iupac-thermoml-v4-use-cases"]
     source["artifact_url"] = "file:///unsafe.pdf"

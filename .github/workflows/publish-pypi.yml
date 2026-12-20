@@ -53,8 +53,12 @@ jobs:
           name: python-dist
           path: dist/
 
-  publish:
+  wheel-tests:
     needs: build
+    uses: ./.github/workflows/wheel-tests.yml
+
+  publish:
+    needs: [build, wheel-tests]
     runs-on: ubuntu-latest
     if: github.event_name == 'push'
     permissions:
