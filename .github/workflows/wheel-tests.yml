@@ -1,0 +1,40 @@
+name: Installed wheel
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test wheel (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.14", "3.15"]
+    steps:
+      # Check out the tests and root metadata without the package source.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tests
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-dist
+          path: dist/
+      - name: Install the universal wheel with all exporters
+        shell: bash
+        run: |
+          wheel=(dist/*.whl)
+          [[ ${#wheel[@]} == 1 && ${wheel[0]} == *-py3-none-any.whl ]]
+          python -m pip install "${wheel[0]}[export,pandas]" "pytest>=8" "pytest-cov>=5"
+          python -m pip check
+      - name: Test the installed package with branch coverage
+        run: python -I -m pytest -q --import-mode=importlib --cov=thermoml_io --cov-branch

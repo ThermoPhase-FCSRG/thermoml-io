@@ -38,6 +38,15 @@ jobs:
         run: pixi run -e default twine check dist/*
       - name: Check distribution contents
         run: pixi run -e default check-dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-dist
+          path: dist/*.whl
+          if-no-files-found: error
+
+  wheel-tests:
+    needs: quality
+    uses: ./.github/workflows/wheel-tests.yml
 
   docs:
     runs-on: ubuntu-latest

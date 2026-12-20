@@ -54,6 +54,8 @@ Python distributions.
 
 ## Installation
 
+`thermoml-io` supports Python 3.11 through 3.15.
+
 Install from Conda-Forge:
 
 ```bash
